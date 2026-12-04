@@ -1,6 +1,6 @@
 # Wi-Fi 2.4GHz Auto-Connect
 
-A lightweight, event-driven **SukiSU Ultra / KernelSU / Magisk** module for Android that automatically locks dual-band Wi-Fi networks to their **2.4 GHz BSSID** upon connection.
+A lightweight, event-driven **KernelSU / Magisk / Apatch** module for Android that automatically locks dual-band Wi-Fi networks to their **2.4 GHz BSSID** upon connection.
 
 ## Why Use This Module?
 
