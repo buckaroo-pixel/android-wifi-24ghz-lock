@@ -1,6 +1,6 @@
 id=wifi_24ghz_prefer
 name=Wi-Fi 2.4GHz Auto-Connect
-version=v1.2
-versionCode=3
+version=v1.4.0
+versionCode=5
 author=buckaroo
-description=Automatically binds Wi-Fi networks to 2.4GHz BSSID upon connection for stable Personal Hotspot operation without background polling.
+description=Forces dual-band Wi-Fi to stay on 2.4 GHz so your Personal Hotspot doesn't disconnect.
