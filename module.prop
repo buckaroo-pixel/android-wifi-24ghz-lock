@@ -1,6 +1,6 @@
 id=wifi_24ghz_prefer
 name=Wi-Fi 2.4GHz Auto-Connect
-version=v1.4.0
-versionCode=5
+version=v1.4.1
+versionCode=141
 author=buckaroo
-description=Forces dual-band Wi-Fi to stay on 2.4 GHz so your Personal Hotspot doesn't disconnect.
+description=Locks dual-band Wi-Fi (same SSID) to 2.4 GHz so Personal Hotspot stays active without affecting 5 GHz-only networks.

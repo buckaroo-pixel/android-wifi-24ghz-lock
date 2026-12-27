@@ -20,7 +20,7 @@ log_msg() {
     fi
 }
 
-echo "--- Event-driven service v1.4.0 started $(date) ---" > "$LOG"
+echo "--- Event-driven service v1.4.1 started $(date) ---" > "$LOG"
 
 get_saved_psk() {
     local target_ssid="$1"
@@ -42,6 +42,22 @@ get_saved_psk() {
     ' "$STORE" | head -n 1
 }
 
+find_24ghz_bssid() {
+    local target_ssid="$1"
+    cmd wifi list-scan-results 2>/dev/null | awk -v s="$target_ssid" '
+        NR > 1 && $2 ~ /^24[0-9][0-9]$/ {
+            line = $0
+            sub(/^[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]+/, "", line)
+            sub(/[ \t]+\[.*/, "", line)
+            sub(/[ \t]+$/, "", line)
+            if (line == s) {
+                print tolower($1)
+                exit
+            }
+        }
+    '
+}
+
 check_and_bind() {
     STATUS=$(cmd wifi status 2>/dev/null)
     echo "$STATUS" | grep -q "Wifi is connected to" || return
@@ -56,14 +72,7 @@ check_and_bind() {
     [ -z "$FREQ" ] || [ "$FREQ" -le 3000 ] && return
     [ -z "$SSID" ] || [ "$SSID" = "<unknown ssid>" ] && return
 
-    SCAN=$(cmd wifi list-scan-results 2>/dev/null)
-
-    BSSID_24=$(echo "$SCAN" | awk -v s="$SSID" '$2 ~ /^24[0-9][0-9]$/ && index($0, s) {print tolower($1); exit}')
-
-    if [ -z "$BSSID_24" ] && [ -n "$BSSID" ] && [ "$BSSID" != "02:00:00:00:00:00" ]; then
-        OUI_PREFIX=$(echo "$BSSID" | cut -d':' -f1-4)
-        BSSID_24=$(echo "$SCAN" | awk -v p="$OUI_PREFIX" '$2 ~ /^24[0-9][0-9]$/ && tolower($1) ~ ("^" p ":") {print tolower($1); exit}')
-    fi
+    BSSID_24=$(find_24ghz_bssid "$SSID")
 
     if [ -n "$BSSID_24" ]; then
         [ "$BSSID_24" = "$LAST_TARGET" ] && return
@@ -95,7 +104,7 @@ check_and_bind() {
             fi
         fi
     else
-        log_msg "'$SSID' ($BSSID, ${FREQ}MHz) has no 2.4GHz AP in scan results"
+        if [ "$BSSID" != "$LAST_TARGET" ]; then LAST_TARGET="$BSSID"; log_msg "'$SSID' ($BSSID, ${FREQ}MHz) has no 2.4GHz AP with exact SSID match"; fi
     fi
 }
 
